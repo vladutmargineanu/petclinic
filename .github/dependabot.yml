@@ -1,0 +1,48 @@
+# Security updates (on in repo settings) open a PR per vulnerable dependency at any time, majors included.
+# The weekly version updates below stay within minor/patch: a major is a migration, not a bump.
+# Green Dependabot PRs merge themselves (ci.yml, job auto-merge). See docs/dependency-security.md.
+version: 2
+
+updates:
+  - package-ecosystem: "maven"
+    directories:
+      - "/petclinic-backend"
+      - "/petclinic-commons"
+      - "/notification-service"
+      - "/petclinic-chatbot"
+      - "/petclinic-database"
+      - "/refactoring-tools"
+    schedule: &weekly
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "Etc/UTC"
+    labels: ["dependencies", "backend"]
+    open-pull-requests-limit: 5
+    ignore: &no-majors
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    groups:
+      maven-minor-patch: &minor-patch
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: "npm"
+    directories:
+      - "/petclinic-frontend"
+      - "/petclinic-test"
+    schedule: *weekly
+    labels: ["dependencies", "frontend"]
+    open-pull-requests-limit: 5
+    ignore: *no-majors
+    groups:
+      npm-minor-patch: *minor-patch
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule: *weekly
+    labels: ["dependencies", "ci"]
+    open-pull-requests-limit: 5
+    groups:
+      actions:
+        patterns: ["*"]
